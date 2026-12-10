@@ -70,6 +70,40 @@ def ensure_data():
             print(f"FAILED {name}: {exc}")
 ensure_data()
 
+# --- Model terlatih: unduh dari Google Drive saat start (tidak masuk repo) ---
+MODEL_FILES = {
+    "model1_baseline.joblib": "1ZaoYLLHg5q_ttzdtQsNgRCJha5eW_8FL",
+    "x_scaler.joblib": "1soha2HGyCO6xwoovio4RORybVfSyC3Ld",
+    "model2_advanced_tuned.joblib": "1rrA9Yemkbm9wdERh7vqYgiPRiV5T-yci",
+    "model3_lstm_best.keras": "1mRup4FL1b6hKsQ5lmtxLvCHKKYLDlgvm",
+    "y_scaler.joblib": "1yYCbAVGyCbO-OQw_XRC9CO9EBrr7jPIS",
+}
+def ensure_models():
+    import shutil
+    model_dir = REPO_ROOT / "models"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    for name, fid in MODEL_FILES.items():
+        p = model_dir / name
+        if p.exists():
+            continue
+        url = f"https://drive.google.com/uc?export=download&id={fid}"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as r, open(p, "wb") as f:
+                f.write(r.read())
+            print(f"downloaded model {name} ({p.stat().st_size} bytes)")
+        except Exception as exc:
+            print(f"FAILED model {name}: {exc}")
+    # train.csv untuk LSTM (h_scaler): salin dari data/ ke data/processed/
+    processed_dir = REPO_ROOT / "data" / "processed"
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    src_train = DATA / "train.csv"
+    dst_train = processed_dir / "train.csv"
+    if src_train.exists() and not dst_train.exists():
+        shutil.copy2(src_train, dst_train)
+        print(f"copied train.csv to {dst_train}")
+ensure_models()
+
 KOMODITAS = "cabai rawit merah"
 SATUAN = "Rp/kg"
 
