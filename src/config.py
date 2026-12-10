@@ -16,7 +16,7 @@ API_BASE_URL = os.environ.get(
 COMMODITY_ID = "com_16"  # Cabai Rawit Merah (Pasar Tradisional PIHPS)
 COMMODITY_NAME = "Cabai Rawit Merah"
 DEFAULT_HISTORY_DAYS = 30
-REQUEST_TIMEOUT_SEC = 15
+REQUEST_TIMEOUT_SEC = 30
 
 JAVA_PROVINCES = [
     "Banten",
