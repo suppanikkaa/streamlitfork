@@ -39,6 +39,37 @@ def find_data_dir():
 
 
 DATA = find_data_dir()
+
+# --- Varian deploy tanpa data di repo: unduh CSV dari Google Drive saat start ---
+import urllib.request
+DRIVE_FILES = {
+    "pred_test_all_models.csv": "14HF3IURrRjJ4NE6OedKdCBecQA1sPN-1",
+    "train.csv": "1e6BV_t9o0tO6dJmwlycHjyCtXjWEtwy1",
+    "val.csv": "1PY0Rhnu0YY1m1K0xwRZD144QFBPnwmM6",
+    "test.csv": "1P4rKeHS6ZTOnv8sLexF5i7W23AnsSUrC",
+    "pred_val_model1.csv": "118MdizNnCGCNpLhfk8PYSeO1rpxPS0hS",
+    "pred_val_model2_tuned.csv": "1kYOXDfx8R7eTxNOCE9lPFZXxOZN0wUML",
+    "pred_val_model3_v0.csv": "1_EHX8xIwOIpb2CAWDgBtgeCIvvO69Z05",
+    "pred_val_model3_final.csv": "1682tX8LZMb28s_D3GOR-RQ0w1xyDqJ64",
+    "feature_importance_xgb.csv": "1dUeA52j6-5sKhgTBlpye13L8Wh9igezi",
+    "ridge_alpha_sweep.csv": "1JKm0RNRusjbQJYS8DS-JC9qhNmhkZH5z",
+}
+def ensure_data():
+    DATA.mkdir(parents=True, exist_ok=True)
+    for name, fid in DRIVE_FILES.items():
+        p = DATA / name
+        if p.exists():
+            continue
+        url = f"https://drive.google.com/uc?export=download&id={fid}"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as r, open(p, "wb") as f:
+                f.write(r.read())
+            print(f"downloaded {name} ({p.stat().st_size} bytes)")
+        except Exception as exc:
+            print(f"FAILED {name}: {exc}")
+ensure_data()
+
 KOMODITAS = "cabai rawit merah"
 SATUAN = "Rp/kg"
 
