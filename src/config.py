@@ -13,6 +13,12 @@ API_BASE_URL = os.environ.get(
     "https://api-harga-pangan-data-science.vercel.app",
 ).rstrip("/")
 
+# API cadangan (mirror fly.dev): hanya dipakai bila API utama kosong/gagal.
+API_FALLBACK_BASE_URL = os.environ.get(
+    "PIHPS_API_FALLBACK_BASE_URL",
+    "https://harga-pangan.fly.dev",
+).rstrip("/")
+
 COMMODITY_ID = "com_16"  # Cabai Rawit Merah (Pasar Tradisional PIHPS)
 COMMODITY_NAME = "Cabai Rawit Merah"
 DEFAULT_HISTORY_DAYS = 30
